@@ -125,7 +125,7 @@ export const documentContext = {
     ],
     contact: {
       phone: "+91 82176 87679",
-      email: "ayaaz.5819@gmail.com",
+      email: "info@callmint.tech",
       address: "123 AI Innovation Center, Tech Park, Bangalore, India"
     }
   }

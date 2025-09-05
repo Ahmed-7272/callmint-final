@@ -22,26 +22,64 @@ export default function ContactPage() {
     planInterest: "",
     message: "",
   })
-  const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Simulate form submission
-    console.log("Form submitted:", formData)
-    setIsSubmitted(true)
-
-    // Reset form after 3 seconds
-    setTimeout(() => {
-      setIsSubmitted(false)
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        company: "",
-        planInterest: "",
-        message: "",
+    setIsSubmitting(true)
+    setError(null)
+    setPreviewUrl(null)
+    
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          company: formData.company,
+          plan: formData.planInterest,
+          message: formData.message,
+        }),
       })
-    }, 3000)
+      
+      const data = await response.json()
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to send message')
+      }
+      
+      // Check for preview URL (for testing with Ethereal)
+      if (data.previewUrl) {
+        setPreviewUrl(data.previewUrl)
+      }
+      
+      setIsSubmitted(true)
+      
+      // Reset form after 3 seconds
+      setTimeout(() => {
+        setIsSubmitted(false)
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          company: "",
+          planInterest: "",
+          message: "",
+        })
+      }, 3000)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred')
+      console.error('Error submitting form:', err)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleInputChange = (field: string, value: string) => {
@@ -79,6 +117,9 @@ export default function ContactPage() {
               </Link>
               <Link href="/pricing" className="text-white/80 hover:text-neon-blue transition-colors font-medium">
                 Pricing
+              </Link>
+              <Link href="/chatbot" className="text-white/80 hover:text-neon-blue transition-colors font-medium">
+                Chatbot
               </Link>
               <Link href="/contact" className="text-neon-blue font-bold">
                 Contact
@@ -229,13 +270,43 @@ export default function ContactPage() {
                       />
                     </div>
 
+                    {error && (
+                      <div className="p-4 mb-4 bg-red-500/20 border border-red-500/50 rounded-md text-white">
+                        <p className="font-medium">{error}</p>
+                      </div>
+                    )}
+                    
+                    {previewUrl && (
+                      <div className="p-4 mb-4 bg-blue-500/20 border border-blue-500/50 rounded-md text-white">
+                        <p className="font-medium">Test Mode:</p>
+                        <p>This is a test email. You can view it here:</p>
+                        <a 
+                          href={previewUrl} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-blue-400 underline"
+                        >
+                          View Test Email
+                        </a>
+                      </div>
+                    )}
+                    
                     <Button
                       type="submit"
-                      className="w-full bg-gradient-to-r from-neon-blue to-neon-purple hover:from-neon-blue/80 hover:to-neon-purple/80 text-white py-4 text-lg font-bold neon-glow transform hover:scale-105 transition-all duration-300"
+                      disabled={isSubmitting}
+                      className="w-full bg-gradient-to-r from-neon-blue to-neon-purple hover:from-neon-blue/80 hover:to-neon-purple/80 text-white py-4 text-lg font-bold neon-glow transform hover:scale-105 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      <Zap className="w-5 h-5 mr-2" />
-                      Send Message
-                      <ArrowRight className="w-4 h-4 ml-2" />
+                      {isSubmitting ? (
+                        <>
+                          <span className="animate-pulse">Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="w-5 h-5 mr-2" />
+                          Send Message
+                          <ArrowRight className="w-4 h-4 ml-2" />
+                        </>
+                      )}
                     </Button>
                   </form>
                 )}
@@ -255,8 +326,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h4 className="font-display font-semibold text-white mb-2">Email</h4>
-                        <p className="text-white/70">ayaaz.5819@gmail.com</p>
-                        <p className="text-white/70">support@callmint.tech</p>
+                        <p className="text-white/70">info@callmint.tech</p>
                       </div>
                     </div>
 

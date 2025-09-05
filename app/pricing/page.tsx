@@ -6,60 +6,7 @@ import { Bot, CheckCircle, ArrowRight, Star, Zap, Users, Shield, Headphones, Cre
 import Link from "next/link"
 import { MobileNav } from "@/components/mobile-nav"
 
-// Real PayPal Integration Component
-const PayPalButton = ({ plan }: { plan: any }) => {
-  const handlePayPalPayment = () => {
-    const amount = plan.monthlyPrice
-    const planType = "One-time"
-
-    // Create PayPal form and submit it
-    const form = document.createElement("form")
-    form.method = "POST"
-    form.action = "https://www.paypal.com/cgi-bin/webscr"
-    form.target = "_blank"
-
-    const fields = {
-      cmd: "_xclick",
-      business: "your-paypal-email@example.com", // Replace with your actual PayPal email
-      item_name: `CallMint.tech ${plan.name} Plan - ${planType}`,
-      amount: amount.toString(),
-      currency_code: "USD",
-      return: `${window.location.origin}/payment-success`,
-      cancel_return: `${window.location.origin}/payment-cancelled`,
-      notify_url: `${window.location.origin}/api/paypal-ipn`,
-      custom: JSON.stringify({
-        plan: plan.name,
-        billing: planType,
-        timestamp: Date.now(),
-      }),
-    }
-
-    // Add form fields
-    Object.entries(fields).forEach(([key, value]) => {
-      const input = document.createElement("input")
-      input.type = "hidden"
-      input.name = key
-      input.value = value
-      form.appendChild(input)
-    })
-
-    // Add form to page and submit
-    document.body.appendChild(form)
-    form.submit()
-    document.body.removeChild(form)
-  }
-
-  return (
-    <Button
-      className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:via-blue-700 hover:to-blue-800 text-white shadow-2xl neon-glow transform hover:scale-105 transition-all duration-300 font-bold"
-      onClick={handlePayPalPayment}
-    >
-      <CreditCard className="w-5 h-5 mr-2" />
-      Pay with PayPal
-      <ArrowRight className="w-4 h-4 ml-2" />
-    </Button>
-  )
-}
+import { StripeButton } from "@/components/stripe-button"
 
 export default function PricingPage() {
 
@@ -162,6 +109,9 @@ export default function PricingPage() {
               <Link href="/pricing" className="text-neon-blue font-bold">
                 Pricing
               </Link>
+              <Link href="/chatbot" className="text-white/80 hover:text-neon-blue transition-colors font-medium">
+                Chatbot
+              </Link>
               <Link href="/contact" className="text-white/80 hover:text-neon-blue transition-colors font-medium">
                 Contact
               </Link>
@@ -238,7 +188,7 @@ export default function PricingPage() {
                         <span className="text-4xl sm:text-6xl font-display font-black bg-gradient-to-r from-neon-blue to-neon-purple bg-clip-text text-transparent">
                           ${plan.monthlyPrice}
                         </span>
-                        <span className="text-white/60 ml-2 text-sm sm:text-lg">/1,000 min</span>
+                        <span className="text-white/60 ml-2 text-sm sm:text-lg">{plan.name === 'Business' ? '/3,000 min' : '/1,000 min'}</span>
                         <div className="text-xs sm:text-sm text-neon-blue mt-2 font-semibold">
                           One-time payment
                         </div>
@@ -252,7 +202,7 @@ export default function PricingPage() {
                   </div>
 
                   {plan.monthlyPrice ? (
-                    <PayPalButton plan={plan} />
+                    <StripeButton plan={plan} />
                   ) : (
                     <Button
                       className="w-full bg-gradient-to-r from-neon-green to-neon-blue hover:from-neon-green/80 hover:to-neon-blue/80 text-white shadow-2xl neon-glow transform hover:scale-105 transition-all duration-300 font-bold"

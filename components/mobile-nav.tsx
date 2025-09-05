@@ -47,7 +47,7 @@ export function MobileNav({ currentPage }: MobileNavProps) {
           />
           
           {/* Menu Panel */}
-          <div className="absolute top-0 right-0 h-full w-80 max-w-[85vw] glass-card border-l border-white/20 shadow-2xl">
+          <div className="absolute top-0 right-0 h-full w-80 max-w-[85vw] bg-dark-800 border-l border-white/20 shadow-2xl">
             <div className="p-6">
               {/* Header */}
               <div className="flex items-center justify-between mb-8">

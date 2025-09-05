@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
+import Stripe from 'stripe'
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: '2024-12-18.acacia',
+})
 
 export async function POST(request: NextRequest) {
   try {
-    const { plan, amount } = await request.json()
-    
-    // TODO: Replace with your actual Stripe secret key
-    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
-    
+    const { planName, amount, planType } = await request.json()
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [
@@ -14,25 +16,22 @@ export async function POST(request: NextRequest) {
           price_data: {
             currency: 'usd',
             product_data: {
-              name: `CallMint.tech ${plan} Plan`,
-              description: 'AI call automation service',
+              name: `CallMint.tech ${planName} Plan - ${planType}`,
+              description: `AI-powered call automation - ${planName} plan`,
             },
-            unit_amount: amount * 100, // Convert to cents
+            unit_amount: amount * 100,
           },
           quantity: 1,
         },
       ],
       mode: 'payment',
-      success_url: `${request.nextUrl.origin}/payment-success`,
-      cancel_url: `${request.nextUrl.origin}/payment-cancelled`,
+      success_url: `${request.nextUrl.origin}/payment-success?plan=${planName}`,
+      cancel_url: `${request.nextUrl.origin}/pricing`,
     })
 
     return NextResponse.json({ sessionId: session.id })
   } catch (error) {
-    console.error('Stripe checkout error:', error)
-    return NextResponse.json(
-      { error: 'Failed to create checkout session' },
-      { status: 500 }
-    )
+    console.error('Stripe error:', error)
+    return NextResponse.json({ error: 'Payment failed' }, { status: 500 })
   }
 }

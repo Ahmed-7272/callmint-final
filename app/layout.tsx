@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Inter, Poppins } from "next/font/google"
 import "./globals.css"
 import { ScrollToTop } from "@/components/scroll-to-top"
+import { FloatingChatButton } from "@/components/floating-chat-button"
 import Script from "next/script"
 
 const inter = Inter({
@@ -37,6 +38,7 @@ export default function RootLayout({
       </head>
       <body className={`${inter.className} antialiased`}>
         <ScrollToTop />
+        <FloatingChatButton />
         {children}
       </body>
     </html>

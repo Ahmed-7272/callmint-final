@@ -26,7 +26,7 @@ const systemMessage = {
   
   ${documentContext}
   
-  Your task is to help users understand Callmint.Tech's services, answer questions about pricing, and explain how the AI call agents work. Be friendly, professional, and helpful. If you don't know the answer to a question, admit it and suggest contacting the sales team at ayaaz.5819@gmail.com or +91 82176 87679 for more information.`
+  Your task is to help users understand Callmint.Tech's services, answer questions about pricing, and explain how the AI call agents work. Be friendly, professional, and helpful. If you don't know the answer to a question, admit it and suggest contacting the sales team at info@callmint.tech or +91 82176 87679 for more information.`
 };
 
 export async function POST(request: NextRequest) {
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
       model: 'gpt-4', // You can change this to a different model if needed
       messages: apiMessages,
       temperature: 0.7,
-      max_tokens: 500,
+      max_tokens: 1000, // Increased token limit for better voice chat responses
     });
 
     // Extract the assistant's message from the response
